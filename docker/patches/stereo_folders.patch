@@ -1,0 +1,19 @@
+diff --git a/src/radar_robotcar_player.cpp b/src/radar_robotcar_player.cpp
+index 5eeadd6..b44a317 100644
+--- a/src/radar_robotcar_player.cpp
++++ b/src/radar_robotcar_player.cpp
+@@ -279,12 +279,12 @@ void stereo::publish() {
+     }
+ 
+     if (should_pub_right) {
+-      right_path = source_path + "/centre/" + filename;
++      right_path = source_path + "/right/" + filename;
+       read_img_to_msg(right_path, stereo_right_frame, stamp_now, cv::COLOR_BayerGR2BGR, img_right);
+     }
+ 
+     if (should_pub_centre) {
+-      centre_path = source_path + "/right/" + filename;
++      centre_path = source_path + "/centre/" + filename;
+       read_img_to_msg(centre_path, stereo_centre_frame, stamp_now, cv::COLOR_BayerGR2BGR, img_centre);
+     }
+ 

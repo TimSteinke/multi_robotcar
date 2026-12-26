@@ -1,0 +1,37 @@
+<!-- Two agents through the authors' own launch file, plus our recorder. -->
+<launch>
+  <arg name="dataset" />
+  <arg name="until" />
+  <arg name="out" />
+  <arg name="rate" default="0.2" />
+  <arg name="slow" default="true" />
+  <arg name="sdk" default="/opt/robotcar_dataset_sdk" />
+
+  <param name="use_sim_time" value="$(arg slow)" />
+  <node if="$(arg slow)" name="slow_clock" pkg="player_demo" type="slow_clock" required="true">
+    <param name="rate" value="$(arg rate)" />
+  </node>
+  <node name="recorder" pkg="player_demo" type="recorder" required="true" output="screen">
+    <param name="out" value="$(arg out)" />
+    <!-- the second agent starts 10 s of playback time after the first -->
+    <param name="idle_secs" value="30" />
+  </node>
+
+  <include file="$(find radar_robotcar_player)/launch/radar_robotcar.launch" ns="robotcar_0">
+    <arg name="tf_prefix" value="robotcar_0" />
+    <arg name="dataset" value="$(arg dataset)" />
+    <arg name="sdk" value="$(arg sdk)" />
+    <arg name="play_until_timestamp" value="$(arg until)" />
+    <!-- With a simulated clock the player must not start before the first /clock
+         message; the delay waits for it. -->
+    <arg name="startup_delay_secs" value="1" />
+  </include>
+  <include file="$(find radar_robotcar_player)/launch/radar_robotcar.launch" ns="robotcar_1">
+    <arg name="tf_prefix" value="robotcar_1" />
+    <arg name="dataset" value="$(arg dataset)" />
+    <arg name="sdk" value="$(arg sdk)" />
+    <arg name="play_until_timestamp" value="$(arg until)" />
+    <arg name="clip_first_secs" value="30" />
+    <arg name="startup_delay_secs" value="11" />
+  </include>
+</launch>

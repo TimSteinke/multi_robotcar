@@ -1,0 +1,21 @@
+diff --git a/src/radar_robotcar_player.cpp b/src/radar_robotcar_player.cpp
+index 5eeadd6..1227ab6 100644
+--- a/src/radar_robotcar_player.cpp
++++ b/src/radar_robotcar_player.cpp
+@@ -688,8 +688,6 @@ void gps::publishgps() {
+     gps_position.longitude = gps_readings[i].longitude;
+     gps_position.altitude = gps_readings[i].altitude;
+ 
+-    gps_pub.publish(gps_position);
+-
+     // wait until it's time to publish this message
+     ros::Duration t_wall_since_start = ros::Time::now() - t0_wall;
+     ros::Duration next_publishing_time = stamps_gps[i] - t0_oxford;
+@@ -700,6 +698,7 @@ void gps::publishgps() {
+     }
+ 
+     // actually publish the message
++    gps_pub.publish(gps_position);
+     ros::spinOnce();
+ 
+     // No frame-skip here, since GPS data is very small, i don't think it's

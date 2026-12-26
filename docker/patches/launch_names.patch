@@ -1,0 +1,41 @@
+diff --git a/README.md b/README.md
+index 7507b03..2272236 100644
+--- a/README.md
++++ b/README.md
+@@ -51,8 +51,8 @@ To play more than one dataset at once (e.g. to simulate a multi-agent setup), ve
+ 3. Build the workspace:
+     `catkin build -DCMAKE_BUILD_TYPE=Release` or `catkin build -DCMAKE_BUILD_TYPE=Debug`
+ 4. Make sure to source your `catkin_ws/devel/setup.bash` again.
+-5. Adjust the settings in `launch/radar_robotcar_player.launch` and run:
+-    `roslaunch radar_robotcar_player radar_robotcar_player.launch`
++5. Adjust the settings in `launch/radar_robotcar_standalone.launch` and run:
++    `roslaunch radar_robotcar_player radar_robotcar_standalone.launch`
+ 
+ ## Rviz
+ The included Rviz config displays all six cameras and the Lidar:
+diff --git a/launch/radar_robotcar_standalone.launch b/launch/radar_robotcar_standalone.launch
+index a67c6bf..8e121c5 100644
+--- a/launch/radar_robotcar_standalone.launch
++++ b/launch/radar_robotcar_standalone.launch
+@@ -24,8 +24,8 @@
+   <!-- for multi-agent: uncomment to play two more sequences in parallel after a
+        {60,120}second delay -->
+ 
+-  <!-- <include file="$(find radar_robotcar_player)/launch/radar_robotcar.launch" >
+-    <arg name="agent_name" value="robotcar_1" />
++  <!-- <include file="$(find radar_robotcar_player)/launch/radar_robotcar.launch" ns="robotcar_1">
++    <arg name="tf_prefix" value="robotcar_1" />
+     <arg name="dataset"
+   value="/workspaces/collaborative-scene-graphs/data/radar-robotcar/2019-01-14-14-15-12-radar-oxford-10k"
+   />
+@@ -34,8 +34,8 @@
+     <arg name="startup_delay_secs" value="60" />
+   </include>
+ 
+-  <include file="$(find radar_robotcar_player)/launch/radar_robotcar.launch" >
+-    <arg name="agent_name" value="robotcar_2" />
++  <include file="$(find radar_robotcar_player)/launch/radar_robotcar.launch" ns="robotcar_2">
++    <arg name="tf_prefix" value="robotcar_2" />
+     <arg name="dataset"
+   value="/workspaces/collaborative-scene-graphs/data/radar-robotcar/2019-01-15-13-06-37-radar-oxford-10k"
+   />

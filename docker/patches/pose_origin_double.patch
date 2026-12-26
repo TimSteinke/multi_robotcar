@@ -1,0 +1,13 @@
+diff --git a/src/radar_robotcar_player.cpp b/src/radar_robotcar_player.cpp
+index 5eeadd6..bab007d 100644
+--- a/src/radar_robotcar_player.cpp
++++ b/src/radar_robotcar_player.cpp
+@@ -730,7 +730,7 @@ void gps::publish_ins_pose_solution() {
+   // ROS_INFO("Will now publish INS pose solution on topic %s ",
+   //          pose_pub.getTopic().c_str());
+ 
+-  float world_zero_northing, world_zero_easting, world_zero_down;
++  double world_zero_northing, world_zero_easting, world_zero_down;
+   nh.getParam("world_zero_northing", world_zero_northing);
+   nh.getParam("world_zero_easting", world_zero_easting);
+   nh.getParam("world_zero_down", world_zero_down);

@@ -1,0 +1,108 @@
+diff --git a/src/radar_robotcar_player.cpp b/src/radar_robotcar_player.cpp
+index 5eeadd6..fc2988d 100644
+--- a/src/radar_robotcar_player.cpp
++++ b/src/radar_robotcar_player.cpp
+@@ -1,6 +1,8 @@
+ #include <radar_robotcar_player.h>
+ #include <radar_robotcar_player/OxfordTime.h>
+ 
++#include <mutex>
++
+ namespace sensor {
+ 
+ // global frame id definitions. TODO: make configurable
+@@ -21,6 +23,18 @@ ros::Time t0_oxford;
+ // and current wall time
+ ros::Time t0_wall;
+ 
++// Publishers are kept until the program ends. If several threads destroy theirs at the
++// same time, roscpp can remove the wrong topic from its list (TopicManager::unadvertise),
++// and the next publish() on that topic crashes.
++template <class M>
++static ros::Publisher advertise(ros::NodeHandle &nh, const std::string &topic, uint32_t queue_size) {
++  static std::mutex mutex;
++  static auto *publishers = new std::vector<ros::Publisher>();
++  std::lock_guard<std::mutex> lock(mutex);
++  publishers->push_back(nh.advertise<M>(topic, queue_size));
++  return publishers->back();
++}
++
+ //////////////////////////////////////
+ // Camera Calibration ///////////////
+ ////////////////////////////////////
+@@ -144,8 +158,8 @@ void mono::publish(std::string cam) {
+   }
+ 
+   // initialize publishers
+-  ros::Publisher pub_image = nh.advertise<sensor_msgs::Image>(img_topic, 10);
+-  ros::Publisher pub_caminfo = nh.advertise<sensor_msgs::CameraInfo>(info_topic, 10);
++  ros::Publisher pub_image = advertise<sensor_msgs::Image>(nh, img_topic, 10);
++  ros::Publisher pub_caminfo = advertise<sensor_msgs::CameraInfo>(nh, info_topic, 10);
+ 
+   ROS_INFO("Will now publish mono images on %s", pub_image.getTopic().c_str());
+ 
+@@ -242,18 +256,18 @@ stereo::stereo(const std::string &sdk_path, const std::string &dataset_path, ros
+ void stereo::publish() {
+   std::string left_path, centre_path, right_path;
+ 
+-  ros::Publisher left_img_pub = nh.advertise<sensor_msgs::Image>("stereo/left", 10);
+-  ros::Publisher centre_img_pub = nh.advertise<sensor_msgs::Image>("stereo/centre", 10);
+-  ros::Publisher right_img_pub = nh.advertise<sensor_msgs::Image>("stereo/right", 10);
++  ros::Publisher left_img_pub = advertise<sensor_msgs::Image>(nh, "stereo/left", 10);
++  ros::Publisher centre_img_pub = advertise<sensor_msgs::Image>(nh, "stereo/centre", 10);
++  ros::Publisher right_img_pub = advertise<sensor_msgs::Image>(nh, "stereo/right", 10);
+ 
+-  ros::Publisher left_wide_info_pub = nh.advertise<sensor_msgs::CameraInfo>("stereo/info/wide/left", 10);
+-  ros::Publisher right_wide_info_pub = nh.advertise<sensor_msgs::CameraInfo>("stereo/info/wide/right", 10);
++  ros::Publisher left_wide_info_pub = advertise<sensor_msgs::CameraInfo>(nh, "stereo/info/wide/left", 10);
++  ros::Publisher right_wide_info_pub = advertise<sensor_msgs::CameraInfo>(nh, "stereo/info/wide/right", 10);
+ 
+-  ros::Publisher left_narrow_info_pub = nh.advertise<sensor_msgs::CameraInfo>("stereo/info/narrow/left", 10);
+-  ros::Publisher right_narrow_info_pub = nh.advertise<sensor_msgs::CameraInfo>("stereo/info/narrow/right", 10);
++  ros::Publisher left_narrow_info_pub = advertise<sensor_msgs::CameraInfo>(nh, "stereo/info/narrow/left", 10);
++  ros::Publisher right_narrow_info_pub = advertise<sensor_msgs::CameraInfo>(nh, "stereo/info/narrow/right", 10);
+ 
+   // publish oxford timestamps of each frame
+-  ros::Publisher oxford_clock_pub = nh.advertise<radar_robotcar_player::OxfordTime>("oxford_clock", 10);
++  ros::Publisher oxford_clock_pub = advertise<radar_robotcar_player::OxfordTime>(nh, "oxford_clock", 10);
+ 
+   ROS_INFO("Will now begin publishing stereo images on: %s, %s, %s", left_img_pub.getTopic().c_str(),
+            centre_img_pub.getTopic().c_str(), right_img_pub.getTopic().c_str());
+@@ -397,7 +411,7 @@ void lidar::publish(std::string left_or_right) {
+     throw std::invalid_argument("Lidar thread started with invalid sensor selector");
+   }
+ 
+-  lidar_pub = nh.advertise<sensor_msgs::PointCloud2>(topic, 1);
++  lidar_pub = advertise<sensor_msgs::PointCloud2>(nh, topic, 1);
+ 
+   ROS_INFO("Will now publish LiDAR data on: %s", lidar_pub.getTopic().c_str());
+ 
+@@ -669,7 +683,7 @@ gps::gps(const std::string &dataset_path, ros::NodeHandle nh) : nh(nh) {
+ }
+ 
+ void gps::publishgps() {
+-  ros::Publisher gps_pub = nh.advertise<sensor_msgs::NavSatFix>("gps/gps", 10);
++  ros::Publisher gps_pub = advertise<sensor_msgs::NavSatFix>(nh, "gps/gps", 10);
+ 
+   ROS_INFO("Will now publish GPS data to %s", gps_pub.getTopic().c_str());
+ 
+@@ -711,7 +725,7 @@ void gps::publishgps() {
+ }
+ 
+ void gps::publish_ins_pose_solution() {
+-  ros::Publisher pose_pub = nh.advertise<geometry_msgs::PoseStamped>("ins/pose", 10);
++  ros::Publisher pose_pub = advertise<geometry_msgs::PoseStamped>(nh, "ins/pose", 10);
+   tf::TransformBroadcaster tf_broadcaster;
+   tf::TransformListener tf_listener;
+ 
+@@ -801,8 +815,8 @@ void gps::publish_ins_pose_solution() {
+ }
+ 
+ void gps::publishins() {
+-  ros::Publisher ins_pub = nh.advertise<sensor_msgs::NavSatFix>("ins/gps", 10);
+-  ros::Publisher imu_pub = nh.advertise<sensor_msgs::Imu>("ins/imu", 10);
++  ros::Publisher ins_pub = advertise<sensor_msgs::NavSatFix>(nh, "ins/gps", 10);
++  ros::Publisher imu_pub = advertise<sensor_msgs::Imu>(nh, "ins/imu", 10);
+   ROS_INFO("Will now publish INS data on %s", ins_pub.getTopic().c_str());
+   ROS_INFO("Will now publish IMU data on %s", imu_pub.getTopic().c_str());
+ 
